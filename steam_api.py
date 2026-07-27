@@ -77,7 +77,7 @@ def get_steam_games_cached(category, limit=10, language="schinese"):
             if os.path.exists(CACHE_FILE):
                 print(f"[警告] 无法读取缓存")
             cache = {}
-        # ==========核心修复============
+        #修复wz改版出现的BUG
         if "data" not in cache:
             cache["data"] = {}
         cache['data'][category] = cat_data
