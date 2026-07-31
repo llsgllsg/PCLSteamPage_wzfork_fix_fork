@@ -54,7 +54,7 @@ def get_steam_games_cached(category, limit=10, language="schinese"):
     """
     _ensure_cache_dir()
     # 尝试读缓存
-    print('[信息] 尝试读取 {category} 缓存...')
+    print(f'[信息] 尝试读取 {category} 缓存...')
     if os.path.exists(CACHE_FILE):
         try:
             with open(CACHE_FILE, "r", encoding="utf-8") as f:
