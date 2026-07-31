@@ -1,5 +1,7 @@
 import os
 from steam_api import get_steam_games_cached
+import shutil
+import secrets
 
 def escape_xaml(text):
     if text is None:
@@ -28,7 +30,13 @@ CATEGORY_LABEL = {
     "coming_soon": "即将推出"
 }
 
+BUILD_VERSION = secrets.token_hex(4)
+
 def main():
+    print(f"[信息] 开始生成，BuildVersion: {BUILD_VERSION}")
+    shutil.rmtree('output/',ignore_errors=True)
+    os.makedirs('output/',exist_ok=True)
+
     games = get_steam_games_cached(CATEGORY, limit=LIMIT, language=LANGUAGE)
     if not games:
         print("[错误] 未能获取到游戏数据，请检查网络或重试。")
@@ -52,6 +60,7 @@ def main():
             replaces(template_game,{
                 'img':escape_xaml(game['header_image']),
                 'name':escape_xaml(game['name']),
+                'id':game['id'],
                 'price':(replaces(template_price_discounted,{
                     'p':game['final_price'],
                     'o':game['original_price'],
@@ -60,17 +69,17 @@ def main():
                     'p':game['final_price'],
                 }),
                 'url':f"https://store.steampowered.com/app/{game['id']}"
-                # steam://store/{id} 打开客户端
             })
             for game in games
         ])
     })
 
-    output_path = "t.xaml"
-    with open(output_path, "w", encoding="utf-8") as f:
+    with open("output/Custom.xaml", "w", encoding="utf-8") as f:
         f.write(output)
+    with open("output/Custom.xaml.ini", "w", encoding="utf-8") as f:
+        f.write(BUILD_VERSION)
 
-    print(f"[成功] 已生成 {output_path}，共 {len(games)} 个游戏。")
+    print(f"[成功] 已生成")
 
 if __name__ == "__main__":
     main()
