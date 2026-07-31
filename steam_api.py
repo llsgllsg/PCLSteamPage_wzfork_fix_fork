@@ -54,15 +54,19 @@ def get_steam_games_cached(category, limit=10, language="schinese"):
     """
     _ensure_cache_dir()
     # 尝试读缓存
+    print('[信息] 尝试读取 {category} 缓存...')
     if os.path.exists(CACHE_FILE):
         try:
             with open(CACHE_FILE, "r", encoding="utf-8") as f:
                 cache = json.load(f)
                 cache_time = datetime.fromisoformat(cache["timestamp"])
                 if datetime.now() - cache_time < timedelta(minutes=CACHE_EXPIRE_MINUTES) and category in cache.get("data", {}):
+                    print(f'[信息] {category} 缓存有效')
                     # 缓存有效，返回对应分类的数据
                     cached_data = cache["data"].get(category, [])
                     return cached_data[:limit]
+                else:
+                    print(f'[信息] {category} 缓存过期或无效')
         except Exception as e:
             print(f"[警告] 读取缓存失败: {e}，将重新请求")
     # 缓存失效或无缓存，重新拉取分类并缓存
